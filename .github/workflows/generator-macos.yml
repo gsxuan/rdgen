@@ -797,7 +797,17 @@ jobs:
             exit 1
           fi
 
+      - name: upload client artifact (self-hosted fork, no rdgen server)
+        uses: actions/upload-artifact@v7
+        with:
+          name: client-macos-${{ matrix.job.arch }}
+          path: |
+            **/${{ env.filename }}-${{ matrix.job.arch }}.dmg
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: send file to rdgen server
+        continue-on-error: true
         if: ${{ env.rdgen == 'true' }}
         shell: bash
         run: |
@@ -810,6 +820,7 @@ jobs:
         
 
       - name: send file to api server
+        continue-on-error: true
         if: ${{ env.rdgen == 'false' }}
         shell: bash
         run: |
