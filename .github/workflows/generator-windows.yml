@@ -804,7 +804,18 @@ jobs:
         run: |
           mv ./SignOutput/rustdesk.msi "./SignOutput/${{ env.filename }}.msi" || echo "rustdesk"
 
+      - name: upload client artifact (self-hosted fork, no rdgen server)
+        uses: actions/upload-artifact@v7
+        with:
+          name: client-windows-x64
+          path: |
+            ./SignOutput/${{ env.filename }}.exe
+            ./SignOutput/${{ env.filename }}.msi
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: send file to rdgen server
+        continue-on-error: true
         if: ${{ env.rdgen == 'true' }}
         uses: nick-fields/retry@v4
         with:
@@ -817,6 +828,7 @@ jobs:
             curl -i -X POST -H "Content-Type: multipart/form-data" -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" -F "uuid=${{ env.uuid }}" ${{ secrets.GENURL }}/save_custom_client || true
 
       - name: send file to api server
+        continue-on-error: true
         if: ${{ env.rdgen == 'false' }}
         uses: nick-fields/retry@v4
         with:
